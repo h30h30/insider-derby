@@ -37,7 +37,7 @@ export async function getFheInstance() {
 export async function encryptBetInputs(
   userAddress: string,
   racerIdx: number,
-  amountMicro: bigint
+  amountMicro: bigint,
 ): Promise<{ racerHandle: string; amountHandle: string; inputProof: string }> {
   const instance = await getFheInstance();
   const input = instance.createEncryptedInput(DERBY_ADDRESS, userAddress);
@@ -57,10 +57,7 @@ async function getOrCreatePermit(signer: ethers.Signer): Promise<CachedPermit> {
   const instance = await getFheInstance();
   const contractAddresses = [CHIP_ADDRESS, DERBY_ADDRESS];
 
-  if (
-    cachedPermit &&
-    cachedPermit.userAddress.toLowerCase() === userAddress.toLowerCase()
-  ) {
+  if (cachedPermit && cachedPermit.userAddress.toLowerCase() === userAddress.toLowerCase()) {
     return cachedPermit;
   }
 
@@ -68,20 +65,14 @@ async function getOrCreatePermit(signer: ethers.Signer): Promise<CachedPermit> {
   const startTimestamp = Math.floor(Date.now() / 1000);
   const durationDays = 7;
 
-  const eip712 = instance.createEIP712(
-    keypair.publicKey,
-    contractAddresses,
-    startTimestamp,
-    durationDays
-  );
+  const eip712 = instance.createEIP712(keypair.publicKey, contractAddresses, startTimestamp, durationDays);
 
   const signature = await signer.signTypedData(
     eip712.domain,
     {
-      UserDecryptRequestVerification:
-        eip712.types.UserDecryptRequestVerification,
+      UserDecryptRequestVerification: eip712.types.UserDecryptRequestVerification,
     },
-    eip712.message
+    eip712.message,
   );
 
   cachedPermit = {
@@ -98,10 +89,9 @@ async function getOrCreatePermit(signer: ethers.Signer): Promise<CachedPermit> {
 
 export async function userDecryptHandles(
   signer: ethers.Signer,
-  pairs: { handle: string; contractAddress: string }[]
+  pairs: { handle: string; contractAddress: string }[],
 ): Promise<Record<string, bigint>> {
-  const zeroHandle =
-    "0x0000000000000000000000000000000000000000000000000000000000000000";
+  const zeroHandle = "0x0000000000000000000000000000000000000000000000000000000000000000";
   const validPairs = pairs.filter((p) => p.handle && p.handle !== zeroHandle);
   if (validPairs.length === 0) return {};
 
@@ -117,7 +107,7 @@ export async function userDecryptHandles(
     contractAddresses,
     permit.userAddress,
     permit.startTimestamp,
-    permit.durationDays
+    permit.durationDays,
   );
 
   const output: Record<string, bigint> = {};

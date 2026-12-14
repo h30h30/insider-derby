@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {
-    FHE,
-    euint8,
-    euint64,
-    ebool,
-    externalEuint8,
-    externalEuint64
-} from "@fhevm/solidity/lib/FHE.sol";
-import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
-import { DerbyChip } from "./DerbyChip.sol";
+import {FHE, euint8, euint64, ebool, externalEuint8, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {DerbyChip} from "./DerbyChip.sol";
 
 /// @title InsiderDerby
 /// @notice Confidential horse/bot racing with private scouting, encrypted bets, and verifiable fairness.
@@ -19,7 +12,7 @@ contract InsiderDerby is ZamaEthereumConfig {
     uint8 public constant NUM_RACERS = 4;
     uint8 public constant MAX_SCOUTS_PER_RACE = 2;
     uint64 public constant SCOUT_FEE = 20 * 1_000_000; // 20 cDERBY
-    uint64 public constant PAYOUT_MULTIPLIER = 3;      // 3x payout for picking the winner
+    uint64 public constant PAYOUT_MULTIPLIER = 3; // 3x payout for picking the winner
     uint8 public constant SCOUT_FAILED_SENTINEL = 255; // Returned if player lacks cDERBY for scout fee
 
     enum RaceStatus {
@@ -66,13 +59,7 @@ contract InsiderDerby is ZamaEthereumConfig {
     event RacerScouted(uint256 indexed raceId, address indexed player, uint8 racerIdx);
     event BetPlaced(uint256 indexed raceId, address indexed player);
     event RaceLocked(uint256 indexed raceId);
-    event RaceFinalized(
-        uint256 indexed raceId,
-        uint8 winner,
-        uint8[4] speeds,
-        uint8[4] staminas,
-        uint8[4] lucks
-    );
+    event RaceFinalized(uint256 indexed raceId, uint8 winner, uint8[4] speeds, uint8[4] staminas, uint8[4] lucks);
     event PayoutClaimed(uint256 indexed raceId, address indexed player);
 
     constructor(address _chip) {
@@ -124,11 +111,7 @@ contract InsiderDerby is ZamaEthereumConfig {
         FHE.allow(reportSpeed, msg.sender);
         FHE.allow(reportStamina, msg.sender);
 
-        _scouts[raceId][msg.sender][racerIdx] = ScoutReport({
-            exists: true,
-            speed: reportSpeed,
-            stamina: reportStamina
-        });
+        _scouts[raceId][msg.sender][racerIdx] = ScoutReport({exists: true, speed: reportSpeed, stamina: reportStamina});
         scoutsUsed[raceId][msg.sender] += 1;
 
         emit RacerScouted(raceId, msg.sender, racerIdx);
@@ -158,12 +141,7 @@ contract InsiderDerby is ZamaEthereumConfig {
         FHE.allowThis(actualAmount);
         FHE.allow(actualAmount, msg.sender);
 
-        _bets[raceId][msg.sender] = Bet({
-            exists: true,
-            claimed: false,
-            racerIdx: racerIdx,
-            amount: actualAmount
-        });
+        _bets[raceId][msg.sender] = Bet({exists: true, claimed: false, racerIdx: racerIdx, amount: actualAmount});
 
         emit BetPlaced(raceId, msg.sender);
     }
@@ -225,11 +203,7 @@ contract InsiderDerby is ZamaEthereumConfig {
             uint16 score = uint16(speeds[i]) + uint16(staminas[i]) + uint16(lucks[i]);
             race.revealedScore[i] = score;
 
-            if (
-                i == 0 ||
-                score > bestScore ||
-                (score == bestScore && speeds[i] > speeds[bestWinner])
-            ) {
+            if (i == 0 || score > bestScore || (score == bestScore && speeds[i] > speeds[bestWinner])) {
                 bestScore = score;
                 bestWinner = i;
             }
@@ -263,7 +237,9 @@ contract InsiderDerby is ZamaEthereumConfig {
 
     // ===================== VIEW HELPERS FOR FRONTEND =====================
 
-    function getRaceInfo(uint256 raceId)
+    function getRaceInfo(
+        uint256 raceId
+    )
         external
         view
         returns (
@@ -277,15 +253,7 @@ contract InsiderDerby is ZamaEthereumConfig {
         )
     {
         Race storage r = _races[raceId];
-        return (
-            r.creator,
-            r.status,
-            r.winner,
-            r.revealedSpeed,
-            r.revealedStamina,
-            r.revealedLuck,
-            r.revealedScore
-        );
+        return (r.creator, r.status, r.winner, r.revealedSpeed, r.revealedStamina, r.revealedLuck, r.revealedScore);
     }
 
     /// @notice Returns the 12 ciphertext handles in the exact order required by finalizeRace.
@@ -298,20 +266,19 @@ contract InsiderDerby is ZamaEthereumConfig {
         }
     }
 
-    function getScoutReport(uint256 raceId, address player, uint8 racerIdx)
-        external
-        view
-        returns (bool exists, euint8 speed, euint8 stamina)
-    {
+    function getScoutReport(
+        uint256 raceId,
+        address player,
+        uint8 racerIdx
+    ) external view returns (bool exists, euint8 speed, euint8 stamina) {
         ScoutReport storage rep = _scouts[raceId][player][racerIdx];
         return (rep.exists, rep.speed, rep.stamina);
     }
 
-    function getPlayerBet(uint256 raceId, address player)
-        external
-        view
-        returns (bool exists, bool claimed, euint8 racerIdx, euint64 amount)
-    {
+    function getPlayerBet(
+        uint256 raceId,
+        address player
+    ) external view returns (bool exists, bool claimed, euint8 racerIdx, euint64 amount) {
         Bet storage b = _bets[raceId][player];
         return (b.exists, b.claimed, b.racerIdx, b.amount);
     }

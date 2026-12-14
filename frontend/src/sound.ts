@@ -5,8 +5,7 @@ class GameAudio {
   private getCtx(): AudioContext | null {
     if (!this.enabled) return null;
     if (!this.ctx && typeof window !== "undefined") {
-      const AudioCtx =
-        window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === "suspended") {
@@ -15,13 +14,7 @@ class GameAudio {
     return this.ctx;
   }
 
-  private tone(
-    freq: number,
-    duration: number,
-    type: OscillatorType = "sine",
-    volume = 0.08,
-    delay = 0
-  ) {
+  private tone(freq: number, duration: number, type: OscillatorType = "sine", volume = 0.08, delay = 0) {
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime + delay;

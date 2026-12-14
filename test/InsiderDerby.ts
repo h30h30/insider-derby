@@ -25,12 +25,7 @@ describe("InsiderDerby full encrypted lifecycle", function () {
     await (await chip.connect(alice).setOperator(derbyAddress, expiry)).wait();
 
     const startBalHandle = await chip.confidentialBalanceOf(alice.address);
-    const startBal = await fhevm.userDecryptEuint(
-      FhevmType.euint64,
-      startBalHandle,
-      chipAddress,
-      alice
-    );
+    const startBal = await fhevm.userDecryptEuint(FhevmType.euint64, startBalHandle, chipAddress, alice);
     expect(startBal).to.equal(1_000_000_000n); // 1,000 cDERBY
 
     // 3. Start Race #1
@@ -42,18 +37,8 @@ describe("InsiderDerby full encrypted lifecycle", function () {
     const report = await derby.getScoutReport(raceId, alice.address, 0);
     expect(report.exists).to.equal(true);
 
-    const scoutedSpeed = await fhevm.userDecryptEuint(
-      FhevmType.euint8,
-      report.speed,
-      derbyAddress,
-      alice
-    );
-    const scoutedStamina = await fhevm.userDecryptEuint(
-      FhevmType.euint8,
-      report.stamina,
-      derbyAddress,
-      alice
-    );
+    const scoutedSpeed = await fhevm.userDecryptEuint(FhevmType.euint8, report.speed, derbyAddress, alice);
+    const scoutedStamina = await fhevm.userDecryptEuint(FhevmType.euint8, report.stamina, derbyAddress, alice);
     expect(scoutedSpeed).to.be.lessThan(32n);
     expect(scoutedStamina).to.be.lessThan(32n);
     console.log(`  Scouted Racer #0 -> Speed: ${scoutedSpeed}, Stamina: ${scoutedStamina}`);
@@ -69,12 +54,7 @@ describe("InsiderDerby full encrypted lifecycle", function () {
     await (
       await derby
         .connect(alice)
-        .placeBet(
-          raceId,
-          encryptedInput.handles[0],
-          encryptedInput.handles[1],
-          encryptedInput.inputProof
-        )
+        .placeBet(raceId, encryptedInput.handles[0], encryptedInput.handles[1], encryptedInput.inputProof)
     ).wait();
 
     // 6. Lock race and generate encrypted luck
@@ -85,13 +65,7 @@ describe("InsiderDerby full encrypted lifecycle", function () {
     const publicResult = await fhevm.publicDecrypt(handles);
 
     await (
-      await derby
-        .connect(alice)
-        .finalizeRace(
-          raceId,
-          publicResult.abiEncodedClearValues,
-          publicResult.decryptionProof
-        )
+      await derby.connect(alice).finalizeRace(raceId, publicResult.abiEncodedClearValues, publicResult.decryptionProof)
     ).wait();
 
     const info = await derby.getRaceInfo(raceId);
@@ -104,12 +78,7 @@ describe("InsiderDerby full encrypted lifecycle", function () {
     await (await derby.connect(alice).claimPayout(raceId)).wait();
 
     const finalBalHandle = await chip.confidentialBalanceOf(alice.address);
-    const finalBal = await fhevm.userDecryptEuint(
-      FhevmType.euint64,
-      finalBalHandle,
-      chipAddress,
-      alice
-    );
+    const finalBal = await fhevm.userDecryptEuint(FhevmType.euint64, finalBalHandle, chipAddress, alice);
 
     // Expected: 1000 - 20 (scout) - 100 (bet) + (300 if Racer #0 won else 0)
     const expectedBal = info.winner === 0n ? 1_180_000_000n : 880_000_000n;

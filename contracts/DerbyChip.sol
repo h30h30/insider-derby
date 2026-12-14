@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import { FHE, euint64 } from "@fhevm/solidity/lib/FHE.sol";
-import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
-import { ERC7984 } from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
+import {FHE, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
 
 /// @title DerbyChip (cDERBY)
 /// @notice Confidential ERC-7984 betting chip for Insider Derby.
@@ -43,10 +43,7 @@ contract DerbyChip is ZamaEthereumConfig, ERC7984 {
 
     /// @notice Testnet faucet so players and judges can mint 1,000 encrypted cDERBY.
     function claimFaucet() external {
-        require(
-            block.timestamp >= lastFaucetClaim[msg.sender] + FAUCET_COOLDOWN,
-            "Wait 60s before next claim"
-        );
+        require(block.timestamp >= lastFaucetClaim[msg.sender] + FAUCET_COOLDOWN, "Wait 60s before next claim");
         lastFaucetClaim[msg.sender] = block.timestamp;
         _mint(msg.sender, FHE.asEuint64(FAUCET_AMOUNT));
         emit FaucetClaimed(msg.sender);

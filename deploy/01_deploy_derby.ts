@@ -17,12 +17,7 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
     log: true,
   });
 
-  await execute(
-    "DerbyChip",
-    { from: deployer, log: true },
-    "setGameContract",
-    derby.address
-  );
+  await execute("DerbyChip", { from: deployer, log: true }, "setGameContract", derby.address);
 
   console.log("========================================");
   console.log("DerbyChip (ERC-7984):", chip.address);
